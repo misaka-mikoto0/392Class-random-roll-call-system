@@ -51,85 +51,43 @@ window.testRollCallSimulation = function(simulationCount = 100000) {
 // 排名为 0 或非有效数字的条目视为「无排名」，随机插入现有排名前后。
 // ============================================================
 
-// file:// 协议下 fetch 会失败，内嵌兜底数据保证离线可用
-const GRADES_CSV_FALLBACK = `姓名,总分排名,语文排名,数学排名,英语排名,物理排名,化学排名,生物排名
-胡逸柯,1,5,15,2,7,16,3
-崔恒语,2,2,32,1,9,4,15
-原梓杰,3,15,9,19,3,1,1
-原鑫椿,4,4,17,9,19,3,8
-王铖浩,5,16,3,11,15,5,8
-李梦雨,6,8,6,3,20,24,20
-邢任静,7,1,9,7,22,16,29
-李志敏,8,23,2,31,12,6,8
-李怡萱,9,12,11,10,12,14,18
-马欣怡,10,8,11,5,37,18,3
-冯炜杰,11,6,7,37,15,2,11
-原章恬,11,8,1,7,32,31,24
-刘艺博,13,16,18,35,2,8,5
-张浩楠,14,8,26,36,1,12,5
-杜桓荣,15,31,30,6,10,8,18
-茹柯臻,16,23,11,25,17,8,17
-白淼鑫,17,37,15,30,11,7,13
-史梓瑜,18,16,4,17,5,25,37
-成浩宇,19,23,5,27,17,19,21
-李湣帅,20,23,35,27,4,12,1
-段晶晶,21,3,27,12,35,21,23
-王鹤凝,22,28,25,14,22,11,30
-王彦景,23,38,21,23,8,14,22
-蒋鹕涛,24,23,8,27,12,21,26
-张祺曼,25,12,23,21,20,20,25
-李帅辉,26,20,23,19,26,29,5
-张艺瀚,27,20,11,15,33,27,30
-马梓宁,29,6,33,4,38,33,27
-焦雅琦,30,31,21,26,31,23,13
-王云鹏,31,16,37,31,6,25,12
-白阳兰,32,31,29,15,22,27,35
-晋奥钊,32,28,34,17,27,34,15
-贾烨标,34,12,27,23,29,38,30
-赵晨旭,35,22,19,33,29,31,33
-赵育敏,36,36,35,21,34,37,35
-延泽玉,37,34,31,34,36,36,33
-李昀宵,38,28,38,38,28,35,38
-元静怡,0,0,0,0,0,0,0
-赵渊博,0,0,0,0,0,0,0
-樊师彤,0,0,0,0,0,0,0`;
-
 /**
- * 解析 grades.csv：返回 Map<姓名, rankNumber>
- * 取姓名后第一个有效数字作为排名（即总分排名列）。
+ * 加载成绩排名数据：fetch grades.csv 成功后把解析结果缓存到客户端（localStorage）；
+ * fetch 失败（如 file:// 离线打开）时回退读客户端缓存；两者都不可用则抛错，
+ * 由调用方降级为全员无排名。源码不内嵌任何成绩数据，成绩更新只需替换 grades.csv。
  */
-function parseGradesCSV(text) {
-    const lines = text.trim().split(/\r?\n/);
-    const map = new Map();
-    for (let i = 1; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) continue;
-        const cols = line.split(',');
-        const name = cols[0] && cols[0].trim();
-        if (!name) continue;
-        let rank = NaN;
-        for (let j = 1; j < cols.length; j++) {
-            const v = parseInt(cols[j].trim(), 10);
-            if (!isNaN(v)) { rank = v; break; }
-        }
-        map.set(name, rank);
-    }
-    return map;
-}
+const GRADES_CACHE_KEY = 'rollcall_grades_cache_v1';
 
-/**
- * 加载成绩排名数据（fetch 失败时回退到内嵌数据）
- */
 async function loadGradesData() {
+    // 1) 联网拉取最新数据（保证成绩更新即时生效）
     try {
         const response = await fetch('src/assets/grades.csv');
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const text = await response.text();
-        console.log('[grades] 已从 grades.csv 加载排名数据');
-        return parseGradesCSV(text);
+        const map = parseGradesCSV(text);
+        if (map.size === 0) throw new Error('grades.csv 中没有有效数据');
+        try {
+            localStorage.setItem(GRADES_CACHE_KEY, JSON.stringify([...map]));
+            console.log('[grades] 已从 grades.csv 加载排名数据，并已缓存到客户端（' + map.size + ' 条）');
+        } catch (e) {
+            console.log('[grades] 已从 grades.csv 加载排名数据（缓存写入失败，不影响本次使用）');
+        }
+        return map;
     } catch (err) {
-        console.warn('[grades] fetch 失败，使用内嵌兜底数据:', err.message);
-        return parseGradesCSV(GRADES_CSV_FALLBACK);
+        // 2) 离线回退：读取上次成功加载时缓存的排名
+        try {
+            const cached = localStorage.getItem(GRADES_CACHE_KEY);
+            if (cached) {
+                const arr = JSON.parse(cached);
+                if (Array.isArray(arr) && arr.length > 0) {
+                    console.warn('[grades] fetch 失败(' + err.message + ')，使用客户端缓存（' + arr.length + ' 条）');
+                    return new Map(arr);
+                }
+            }
+        } catch (e) {
+            console.warn('[grades] 缓存读取失败:', e.message);
+        }
+        throw err;
     }
 }
 
@@ -397,7 +355,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (_resultDisplay) {
         _resultDisplay.innerHTML = `<div class="placeholder-text"><i class="fas fa-spinner fa-spin"></i><p>正在加载排名数据...</p></div>`;
     }
-    const gradesMap = await loadGradesData();
+    let gradesMap;
+    try {
+        gradesMap = await loadGradesData();
+    } catch (err) {
+        console.warn('[grades] 排名数据加载失败，全部按无排名处理:', err.message);
+        gradesMap = new Map();
+        if (_resultDisplay) {
+            _resultDisplay.innerHTML = `<div class="placeholder-text"><i class="fas fa-triangle-exclamation"></i><p>排名数据加载失败</p><p>已按无排名模式继续，可刷新重试</p></div>`;
+        }
+    }
     const students = buildStudentsWithRanks(studentNames, gradesMap);
     if (_resultDisplay) {
         _resultDisplay.innerHTML = `<div class="placeholder-text"><i class="fas fa-random"></i><p>点击下方按钮开始抽取</p><p>系统将公平随机选择学生</p></div>`;
@@ -448,6 +415,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     let isMusicLoading = false;
     let isMusicLoaded = false;
     let onlyTop10 = false;
+    // 开启"仅抽取前10名"前的选择快照，关闭限制时恢复
+    let selectionBeforeTop10 = null;
     let drawMode = 'individual';
     let recentHistory = [];
 
@@ -1500,6 +1469,15 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (nowChecked === onlyTop10) return;
                 if (!nowChecked) {
                     onlyTop10 = false;
+                    // 恢复开启限制前的完整选择；无快照则回退为全名单
+                    selectedStudents = (selectionBeforeTop10 && selectionBeforeTop10.length > 0)
+                        ? selectionBeforeTop10
+                        : [...students];
+                    selectionBeforeTop10 = null;
+                    window._rollCallSelected = selectedStudents;
+                    renderStudentCards();
+                    updateSelectedCount();
+                    updateStatistics();
                     showToast('提示', '已取消"仅抽取前10名"限制');
                     return;
                 }
@@ -1508,6 +1486,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 FlyCheck.open(() => {
                     DOM.onlyTop10.checked = true;
                     onlyTop10 = true;
+                    selectionBeforeTop10 = selectedStudents;
                     selectedStudents = selectedStudents.filter(s => !s.isUnranked && s.rank <= 10);
                     if (selectedStudents.length === 0) {
                         selectedStudents = students.filter(s => !s.isUnranked && s.rank <= 10);
