@@ -52,6 +52,29 @@ window.testRollCallSimulation = function(simulationCount = 100000) {
 // ============================================================
 
 /**
+ * 解析 grades.csv：返回 Map<姓名, rankNumber>
+ * 取姓名后第一个有效数字作为排名（即总分排名列）。
+ */
+function parseGradesCSV(text) {
+    const lines = text.trim().split(/\r?\n/);
+    const map = new Map();
+    for (let i = 1; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        const cols = line.split(',');
+        const name = cols[0] && cols[0].trim();
+        if (!name) continue;
+        let rank = NaN;
+        for (let j = 1; j < cols.length; j++) {
+            const v = parseInt(cols[j].trim(), 10);
+            if (!isNaN(v)) { rank = v; break; }
+        }
+        map.set(name, rank);
+    }
+    return map;
+}
+
+/**
  * 加载成绩排名数据：fetch grades.csv 成功后把解析结果缓存到客户端（localStorage）；
  * fetch 失败（如 file:// 离线打开）时回退读客户端缓存；两者都不可用则抛错，
  * 由调用方降级为全员无排名。源码不内嵌任何成绩数据，成绩更新只需替换 grades.csv。
@@ -356,18 +379,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         _resultDisplay.innerHTML = `<div class="placeholder-text"><i class="fas fa-spinner fa-spin"></i><p>正在加载排名数据...</p></div>`;
     }
     let gradesMap;
+    let gradesLoadFailed = false;
     try {
         gradesMap = await loadGradesData();
     } catch (err) {
         console.warn('[grades] 排名数据加载失败，全部按无排名处理:', err.message);
+        gradesLoadFailed = true;
         gradesMap = new Map();
-        if (_resultDisplay) {
-            _resultDisplay.innerHTML = `<div class="placeholder-text"><i class="fas fa-triangle-exclamation"></i><p>排名数据加载失败</p><p>已按无排名模式继续，可刷新重试</p></div>`;
-        }
+        showToast('失败', '排名数据加载失败，已按无排名模式继续；请检查 src/assets/grades.csv');
     }
     const students = buildStudentsWithRanks(studentNames, gradesMap);
     if (_resultDisplay) {
-        _resultDisplay.innerHTML = `<div class="placeholder-text"><i class="fas fa-random"></i><p>点击下方按钮开始抽取</p><p>系统将公平随机选择学生</p></div>`;
+        _resultDisplay.innerHTML = gradesLoadFailed
+            ? `<div class="placeholder-text"><i class="fas fa-triangle-exclamation"></i><p>排名数据加载失败，已按无排名模式继续</p><p>点击下方按钮开始抽取</p></div>`
+            : `<div class="placeholder-text"><i class="fas fa-random"></i><p>点击下方按钮开始抽取</p><p>系统将公平随机选择学生</p></div>`;
     }
 
     // 小组定义
