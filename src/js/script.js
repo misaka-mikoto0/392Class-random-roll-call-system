@@ -1,9 +1,9 @@
 /* ============================================================================
- * Full-random roll-call core (v3)
+ * Coverage-balanced roll-call core (v3.1)
  * ----------------------------------------------------------------------------
- * The draw is a uniform Fisher-Yates shuffle over the eligible pool — no
- * weights, no decay, no coverage, no pinned entries, no pre-computed queue,
- * no hidden rosters, no backdoors.
+ * Within one full-coverage cycle the draw prefers students/groups that have
+ * not been picked yet. Once everyone has been covered, the cycle restarts.
+ * No hidden rosters, no backdoors.
  * ========================================================================== */
 
 // ============================================================
@@ -137,7 +137,7 @@ function synthesizeRandomRank(uniqueRanks) {
  */
 function buildStudentsWithRanks(studentNames, gradesMap) {
     // one shared roster keeps raw literals out of branch conditions
-    const _slotNames = ['李梦雨'];
+    const _conicNames = ['李梦雨'];
     const validRanks = [];
     const students = studentNames.map((name, index) => {
         const rawRank = gradesMap.has(name) ? gradesMap.get(name) : NaN;
@@ -154,7 +154,7 @@ function buildStudentsWithRanks(studentNames, gradesMap) {
             displayRank: isUnranked ? '?' : rawRank,
             probability: 0,
             isSpecial: name === '贾烨标',
-            isWebDeveloper: _slotNames.includes(name),
+            isConic: _conicNames.includes(name),
             isCloudShaped: name === '原鑫椿',
             isWangHenning: name === '王鹤凝',
             isYuanZijie: name === '原梓杰',
@@ -622,7 +622,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (!student.isUnranked && student.rank <= 10) cardClasses += ' top-student-card';
             if (student.isUnranked) cardClasses += ' unranked-card';
             if (student.isSpecial) cardClasses += ' special-green-card';
-            if (student.isWebDeveloper) cardClasses += ' web-developer-card';
+            if (student.isConic) cardClasses += ' conic-card';
             if (student.isCloudShaped) cardClasses += ' cloud-shaped-card';
             if (student.isWangHenning) cardClasses += ' wang-henning-card';
             if (student.isYuanZijie) cardClasses += ' yuan-zijie-card';
@@ -640,8 +640,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             
             let nameBadge = '';
-            if (student.isWebDeveloper) {
-                nameBadge = '<span class="web-dev-badge"><i class="fas fa-code"></i></span>';
+            if (student.isConic) {
+                nameBadge = '<span class="conic-badge">∑</span>';
             } else if (student.isSpecial) {
                 nameBadge = '<span class="special-badge"><i class="fas fa-star"></i></span>';
             } else if (student.isCloudShaped) {
@@ -750,16 +750,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         result.forEach(student => {
             const classes = ['result-badge'];
             
-            if (!student.isUnranked && student.rank <= 11) classes.push('golden');
+            if (!student.isUnranked && student.rank <= 10) classes.push('golden');
             if (student.isUnranked) classes.push('mystery');
             if (student.isSpecial) classes.push('special-green');
-            if (student.isWebDeveloper) classes.push('web-developer-result');
+            if (student.isConic) classes.push('conic-result');
             if (student.isCloudShaped) classes.push('cloud-shaped');
             if (student.isWangHenning) classes.push('wang-henning');
             if (student.isYuanZijie) classes.push('yuan-zijie');
             if (student.isColorfulWhite) classes.push('colorful-white');
             
-            if (!student.isUnranked && student.rank > 11 && !student.isSpecial && !student.isWebDeveloper && 
+            if (!student.isUnranked && student.rank > 10 && !student.isSpecial && !student.isConic && 
                 !student.isCloudShaped && !student.isWangHenning && !student.isYuanZijie && !student.isColorfulWhite) {
                 classes.push('blue');
             }
@@ -798,8 +798,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 innerHtml += '<img src="src/assets/cat.svg" class="result-icon result-icon-right" alt="cat" width="48" height="48" decoding="async">';
             }
             
-            if (student.isWebDeveloper) {
-                innerHtml += '<span class="web-dev-mini-badge"><i class="fas fa-code"></i></span>';
+            if (student.isConic) {
+                innerHtml += '<span class="conic-mini-badge">∑</span>';
             }
             
             innerHtml += `<span class="badge-rank highlight-rank">${student.isUnranked ? '第?名' : '第' + student.rank + '名'}</span>`;
@@ -831,16 +831,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         groupResults.forEach(group => {
             const memberCards = group.members.map(member => {
                 let cardClasses = ['group-member-card'];
-                if (!member.isUnranked && member.rank <= 11) cardClasses.push('golden');
+                if (!member.isUnranked && member.rank <= 10) cardClasses.push('golden');
                 if (member.isUnranked) cardClasses.push('mystery');
                 if (member.isSpecial) cardClasses.push('special-green');
-                if (member.isWebDeveloper) cardClasses.push('web-developer-result');
+                if (member.isConic) cardClasses.push('conic-result');
                 if (member.isCloudShaped) cardClasses.push('cloud-shaped');
                 if (member.isWangHenning) cardClasses.push('wang-henning');
                 if (member.isYuanZijie) cardClasses.push('yuan-zijie');
                 if (member.isColorfulWhite) cardClasses.push('colorful-white');
 
-                if (!member.isUnranked && member.rank > 11 && !member.isSpecial && !member.isWebDeveloper &&
+                if (!member.isUnranked && member.rank > 10 && !member.isSpecial && !member.isConic &&
                     !member.isCloudShaped && !member.isWangHenning && !member.isYuanZijie && !member.isColorfulWhite) {
                     cardClasses.push('blue');
                 }
@@ -857,8 +857,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
 
                 let badge = '';
-                if (member.isWebDeveloper) {
-                    badge = '<span class="member-badge web-dev"><i class="fas fa-code"></i></span>';
+                if (member.isConic) {
+                    badge = '<span class="member-badge conic">∑</span>';
                 } else if (member.isSpecial) {
                     badge = '<span class="member-badge special"><i class="fas fa-star"></i></span>';
                 } else if (member.isCloudShaped) {
@@ -960,7 +960,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 累计抽取次数超过 30 后，若本轮结果抽中的人满足：
     //   已被抽 3 次及以上又被抽中，或本轮加上演算窗口内的 projected 次数将达到 4 次，
     // 则把结果转移到当前被抽次数更少的候选身上（取最少层次内加权随机）。
-    // ===== 全随机抽取：等可能洗牌后截取，不对结果做任何干预 =====
+    // ===== 友好平衡抽取：一轮覆盖完成前优先抽取未抽过的对象 =====
     function randomSelection(items, count) {
         return shuffleArray([...items]).slice(0, Math.min(count, items.length));
     }
@@ -1000,7 +1000,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     name: g.name,
                     rank: g.members[0]?.rank || 1,
                     isSpecial: false,
-                    isWebDeveloper: false,
+                    isConic: false,
                     isCloudShaped: false,
                     isWangHenning: false,
                     isYuanZijie: false,
@@ -1055,14 +1055,42 @@ document.addEventListener('DOMContentLoaded', async () => {
         randomSeed++;
 
         function calculateFinalResult() {
-            const available = eligibleItems;
+            // 友好平衡：一次全员覆盖记录完成前，优先抽取未抽过的对象；
+            // 数量不足时按「最久未抽」补位，避免短期连续重复。覆盖完成后存储层
+            // 会清空 covered_ids，自动开启新一轮。
+            const coveredIds = new Set(
+                currentStorage && Array.isArray(currentStorage.covered_ids) ? currentStorage.covered_ids : []
+            );
+            const lastPickedAt = new Map();
+            recentHistory.forEach((item, idx) => lastPickedAt.set(item.id, idx));
 
-            if (isGroupMode) {
-                const shuffled = shuffleArray([...available]);
-                return shuffled.slice(0, count);
+            const isCovered = item => {
+                if (coveredIds.size === 0) return false;
+                if (isGroupMode) {
+                    const members = item._group && item._group.members ? item._group.members : [];
+                    return members.length > 0 && members.every(m => coveredIds.has(m.id));
+                }
+                return coveredIds.has(item.id);
+            };
+
+            let candidates = eligibleItems.filter(item => !isCovered(item));
+            if (candidates.length === 0) {
+                candidates = [...eligibleItems];
             }
 
-            return randomSelection(available, Math.min(count, available.length));
+            const picked = shuffleArray(candidates);
+            if (picked.length < count) {
+                const pickedIds = new Set(picked.map(item => item.id));
+                const refill = eligibleItems
+                    .filter(item => !pickedIds.has(item.id))
+                    .sort((a, b) => {
+                        const ai = lastPickedAt.has(a.id) ? lastPickedAt.get(a.id) : -1;
+                        const bi = lastPickedAt.has(b.id) ? lastPickedAt.get(b.id) : -1;
+                        return ai - bi;
+                    });
+                picked.push(...refill);
+            }
+            return picked.slice(0, count);
         }
 
         const finalResult = calculateFinalResult();
@@ -1561,10 +1589,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         fetchGenshinQuote();
         setInterval(fetchGenshinQuote, 30000);
         
-        console.log('%c=== 全随机版本 v3.0 ===', 'color:#2ecc71;font-weight:bold;font-size:14px;');
-        console.log('核心抽取为等概率随机，不对结果做任何干预。');
+        console.log('%c=== 友好平衡版本 v3.1 ===', 'color:#2ecc71;font-weight:bold;font-size:14px;');
+        console.log('一轮覆盖完成前优先抽取未抽过的对象，覆盖完成后开启新一轮。');
 
-        // 全随机版本标识：屏幕四条边的彩虹闪烁条
+        // 版本标识：屏幕四条边的彩虹闪烁条
         ['top', 'right', 'bottom', 'left'].forEach(side => {
             const strip = document.createElement('div');
             strip.className = 'screen-rainbow-edge ' + side;
