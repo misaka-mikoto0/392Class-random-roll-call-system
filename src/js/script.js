@@ -595,6 +595,42 @@ document.addEventListener('DOMContentLoaded', async () => {
         modalReturnFocus = null;
     }
 
+    function conicDiagram(kind = 'card') {
+        const uid = 'conic-' + kind + '-' + Math.random().toString(36).slice(2, 8);
+        return `
+            <svg class="conic-diagram" viewBox="0 0 240 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                    <pattern id="${uid}-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(148,163,184,.14)" stroke-width=".7"/>
+                    </pattern>
+                    <linearGradient id="${uid}-stroke" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#67e8f9"/>
+                        <stop offset="55%" stop-color="#38bdf8"/>
+                        <stop offset="100%" stop-color="#818cf8"/>
+                    </linearGradient>
+                </defs>
+                <rect width="240" height="160" fill="url(#${uid}-grid)"/>
+                <g stroke="rgba(148,163,184,.20)" stroke-width="1">
+                    <line x1="0" y1="80" x2="240" y2="80"/>
+                    <line x1="120" y1="0" x2="120" y2="160"/>
+                </g>
+                <g transform="rotate(-14 120 80)">
+                    <ellipse class="conic-curve" cx="120" cy="80" rx="78" ry="42"
+                             fill="rgba(56,189,248,.045)" stroke="url(#${uid}-stroke)" stroke-width="1.6"/>
+                    <line x1="42" y1="80" x2="198" y2="80" stroke="rgba(103,232,249,.28)" stroke-width=".8" stroke-dasharray="3 4"/>
+                    <line x1="120" y1="38" x2="120" y2="122" stroke="rgba(103,232,249,.22)" stroke-width=".8" stroke-dasharray="3 4"/>
+                    <circle cx="80" cy="80" r="2.6" fill="#67e8f9"/>
+                    <circle cx="160" cy="80" r="2.6" fill="#67e8f9"/>
+                    <text x="66" y="74" fill="rgba(165,243,252,.62)" font-size="9" font-family="Georgia,serif">F₁</text>
+                    <text x="164" y="74" fill="rgba(165,243,252,.62)" font-size="9" font-family="Georgia,serif">F₂</text>
+                </g>
+                <text x="226" y="86" fill="rgba(148,163,184,.45)" font-size="9" font-family="Georgia,serif">x</text>
+                <text x="126" y="14" fill="rgba(148,163,184,.45)" font-size="9" font-family="Georgia,serif">y</text>
+            </svg>
+            <span class="conic-equation">x²/a² + y²/b² = 1</span>
+        `;
+    }
+
     function renderStudentCards() {
         // 勾选后会整块重建列表，这里记录当前聚焦的学生，重建后把焦点放回去
         const activeEl = document.activeElement;
@@ -662,6 +698,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                      tabindex="0"
                      aria-selected="${selected}"
                      role="option">
+                    ${student.isConic ? conicDiagram('card') : ''}
                     <div class="student-avatar ${!student.isUnranked && student.rank <= 10 ? 'top-student' : ''}">
                         ${avatarIcon || student.name.charAt(0)}
                     </div>
@@ -782,6 +819,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 innerHtml += '<img src="src/assets/dog.svg" class="result-icon result-icon-left" alt="dog" width="48" height="48" decoding="async">';
             }
             
+            if (student.isConic) {
+                innerHtml += conicDiagram('result');
+            }
+
             innerHtml += `<span class="badge-name">${student.name}`;
             if (student.hasFnIcon) {
                 innerHtml += '<img src="src/assets/fn.webp" class="fn-icon" alt="fn" width="42" height="42" decoding="async">';
@@ -873,6 +914,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 return `
                     <div class="${cardClasses.join(' ')}">
+                        ${member.isConic ? conicDiagram('group') : ''}
                         <div class="member-name">
                             ${nameContent}
                             ${badge}

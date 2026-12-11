@@ -3763,14 +3763,37 @@ body {
 }
 
 /* ============================================================
-   李梦雨 · 圆锥曲线主题
-   深蓝坐标系 + 倾斜椭圆轨迹 + 离心率公式（e < 1），数学课本质感
+   李梦雨 · 圆锥曲线主题（重制）
+   坐标纸 + 单色椭圆曲线 + 焦点标记；克制、清晰、数学板书感
    ============================================================ */
-@keyframes conicGlow {
-    0%, 100% { opacity: 0.55; }
-    50%      { opacity: 1; }
+@keyframes conicDraw {
+    from { stroke-dashoffset: 430; }
+    to   { stroke-dashoffset: 0; }
 }
 
+.conic-diagram {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: .72;
+}
+.conic-curve {
+    stroke-dasharray: 430;
+    animation: conicDraw 1.25s cubic-bezier(.22,.61,.36,1) forwards;
+}
+.conic-equation {
+    position: absolute;
+    right: 10px;
+    bottom: 6px;
+    z-index: 1;
+    pointer-events: none;
+    font: 9px/1.2 "Cambria Math", "Times New Roman", serif;
+    letter-spacing: .02em;
+    color: rgba(148, 197, 253, .60);
+}
 .conic-badge,
 .conic-mini-badge,
 .member-badge.conic {
@@ -3779,56 +3802,43 @@ body {
     justify-content: center;
     font-family: "Cambria Math", "Times New Roman", serif;
     font-weight: 700;
-    color: #a5f3fc;
-    background: rgba(8, 145, 178, 0.28);
-    border: 1px solid rgba(94, 234, 212, 0.55);
-    border-radius: 6px;
-    text-shadow: 0 0 8px rgba(94, 234, 212, 0.45);
+    color: #a5d8ff;
+    background: rgba(30, 64, 175, .30);
+    border: 1px solid rgba(96, 165, 250, .42);
+    border-radius: 5px;
+    line-height: 1;
 }
-.conic-badge        { margin-left: 8px; padding: 1px 6px; font-size: 12px; }
-.conic-mini-badge   { margin-left: 8px; padding: 0 6px; font-size: 14px; }
-.member-badge.conic { padding: 0 5px; font-size: 12px; }
+.conic-badge        { margin-left: 8px; padding: 3px 6px; font-size: 12px; }
+.conic-mini-badge   { margin-left: 8px; padding: 2px 6px; font-size: 13px; }
+.member-badge.conic { padding: 2px 5px; font-size: 11px; }
 
 .student-card.conic-card {
     position: relative;
     overflow: hidden;
-    border: 2px solid rgba(94, 234, 212, 0.6);
-    background:
-        conic-gradient(from 135deg at 35% 30%,
-            rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.16),
-            rgba(45, 212, 191, 0.20), rgba(236, 72, 153, 0.12),
-            rgba(56, 189, 248, 0.22)),
-        linear-gradient(135deg, #0a1226 0%, #111c38 100%);
-    box-shadow: 0 6px 18px rgba(8, 145, 178, 0.22);
+    background: #0c1728;
+    border: 1px solid rgba(96, 165, 250, .38);
+    box-shadow: 0 6px 18px rgba(2, 6, 23, .22);
 }
-.student-card.conic-card > * { position: relative; z-index: 1; }
-.student-card.conic-card::before {
-    content: '';
-    position: absolute;
-    left: 50%; top: 50%;
-    width: 95%; height: 132%;
-    border: 1px solid rgba(125, 211, 252, 0.5);
-    border-radius: 50%;
-    transform: translate(-50%, -50%) rotate(-32deg);
-    box-shadow: 0 0 14px rgba(94, 234, 212, 0.18), inset 0 0 22px rgba(139, 92, 246, 0.12);
-    pointer-events: none;
-    animation: conicGlow 4s ease-in-out infinite;
+.student-card.conic-card::before,
+.student-card.conic-card::after { content: none; }
+.student-card.conic-card > *:not(.conic-diagram):not(.conic-equation) {
+    position: relative;
+    z-index: 1;
 }
-.student-card.conic-card::after {
-    content: 'x²/a² + y²/b² = 1';
-    position: absolute;
-    right: 10px; bottom: 5px;
-    font: 9px/1.2 "Cambria Math", "Times New Roman", serif;
-    color: rgba(165, 243, 252, 0.62);
-    pointer-events: none;
-}
+.student-card.conic-card .conic-diagram { opacity: .52; }
 .student-card.conic-card .student-name {
-    color: #e0f2fe;
-    text-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+    color: #e2e8f0;
+    text-shadow: none;
 }
 .student-card.conic-card .student-rank {
-    color: #a5f3fc;
-    background: rgba(8, 145, 178, 0.2);
+    color: #93c5fd;
+    background: rgba(30, 64, 175, .22);
+}
+.student-card.conic-card .student-avatar {
+    color: #e0f2fe;
+    background: linear-gradient(135deg, #1e3a8a, #0e7490);
+    border: 1px solid rgba(96, 165, 250, .48);
+    box-shadow: none;
 }
 
 .result-badge.conic-result {
@@ -3838,73 +3848,65 @@ body {
     max-width: 100%;
     min-height: 120px;
     padding: var(--tx-spacing-xl) var(--tx-spacing-2xl);
-    border: 3px solid rgba(94, 234, 212, 0.75) !important;
+    background: #0b1526 !important;
+    border: 1px solid rgba(96, 165, 250, .55) !important;
     border-radius: var(--tx-radius-2xl);
-    background:
-        conic-gradient(from 210deg at 38% 32%,
-            rgba(56, 189, 248, 0.24), rgba(139, 92, 246, 0.28),
-            rgba(236, 72, 153, 0.18), rgba(45, 212, 191, 0.24),
-            rgba(56, 189, 248, 0.24)),
-        linear-gradient(135deg, #08101f 0%, #14213d 100%) !important;
-    color: #f0f9ff !important;
-    text-shadow: 0 0 10px rgba(125, 211, 252, 0.55);
-    box-shadow: 0 10px 40px rgba(8, 145, 178, 0.35), 0 0 60px rgba(139, 92, 246, 0.25);
+    color: #e8f1ff !important;
+    text-shadow: none;
+    box-shadow: 0 12px 34px rgba(2, 6, 23, .35);
 }
-.result-badge.conic-result > * { position: relative; z-index: 1; }
-.result-badge.conic-result::before {
-    content: '';
-    position: absolute;
-    left: 50%; top: 50%;
-    width: 82%; height: 132%;
-    border: 1px solid rgba(125, 211, 252, 0.55);
-    border-radius: 50%;
-    transform: translate(-50%, -50%) rotate(-28deg);
-    box-shadow: 0 0 18px rgba(94, 234, 212, 0.22), inset 0 0 26px rgba(139, 92, 246, 0.14);
-    pointer-events: none;
-    animation: conicGlow 4s ease-in-out infinite;
+.result-badge.conic-result > *:not(.conic-diagram):not(.conic-equation) {
+    position: relative;
+    z-index: 1;
 }
-.result-badge.conic-result::after {
-    content: 'x²/a² + y²/b² = 1  (e < 1)';
-    position: absolute;
-    right: 14px; top: 8px;
-    font: 10px/1.2 "Cambria Math", "Times New Roman", serif;
-    color: rgba(165, 243, 252, 0.68);
-    pointer-events: none;
+.result-badge.conic-result::before,
+.result-badge.conic-result::after { content: none; }
+.result-badge.conic-result .conic-diagram { opacity: .78; }
+.result-badge.conic-result .conic-equation {
+    right: 14px;
+    bottom: 9px;
+    font-size: 10px;
+    color: rgba(148, 197, 253, .68);
+}
+.result-badge.conic-result .badge-rank {
+    color: #bfdbfe !important;
+    background: rgba(30, 64, 175, .48) !important;
+    border: 1px solid rgba(96, 165, 250, .38);
+}
+.result-badge.conic-result .badge-name {
+    letter-spacing: .08em;
 }
 .result-badge.conic-result:hover {
-    box-shadow: 0 15px 50px rgba(8, 145, 178, 0.45), 0 0 80px rgba(139, 92, 246, 0.35) !important;
+    box-shadow: 0 16px 42px rgba(2, 6, 23, .45);
 }
 
 .group-member-card.conic-result {
     position: relative;
     overflow: hidden;
-    border: 2px solid rgba(94, 234, 212, 0.6) !important;
-    background:
-        conic-gradient(from 190deg at 30% 30%,
-            rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.16),
-            rgba(45, 212, 191, 0.20), rgba(56, 189, 248, 0.22)),
-        linear-gradient(135deg, #0b1429 0%, #14213d 100%) !important;
-    color: #e0f2fe;
-    text-shadow: 0 0 8px rgba(125, 211, 252, 0.4);
-    box-shadow: 0 6px 20px rgba(8, 145, 178, 0.25);
+    background: #0c1728 !important;
+    border: 1px solid rgba(96, 165, 250, .45) !important;
+    color: #e2e8f0;
+    text-shadow: none;
+    box-shadow: 0 6px 18px rgba(2, 6, 23, .22);
 }
-.group-member-card.conic-result * { position: relative; z-index: 1; }
-.group-member-card.conic-result::before {
-    content: '';
-    position: absolute;
-    left: 50%; top: 50%;
-    width: 85%; height: 130%;
-    border: 1px solid rgba(125, 211, 252, 0.45);
-    border-radius: 50%;
-    transform: translate(-50%, -50%) rotate(-30deg);
-    pointer-events: none;
-    animation: conicGlow 4s ease-in-out infinite;
+.group-member-card.conic-result::before,
+.group-member-card.conic-result::after { content: none; }
+.group-member-card.conic-result *:not(.conic-diagram):not(.conic-equation) {
+    position: relative;
+    z-index: 1;
 }
-.group-member-card.conic-result::after {
-    content: 'e < 1';
-    position: absolute;
-    right: 8px; bottom: 4px;
-    font: 9px/1.2 "Cambria Math", "Times New Roman", serif;
-    color: rgba(165, 243, 252, 0.6);
-    pointer-events: none;
+.group-member-card.conic-result .conic-diagram { opacity: .56; }
+.group-member-card.conic-result .conic-equation {
+    right: 8px;
+    bottom: 4px;
+    font-size: 8px;
+    color: rgba(148, 197, 253, .55);
+}
+.group-member-card.conic-result .member-rank {
+    color: #93c5fd;
+    background: rgba(30, 64, 175, .24);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .conic-curve { animation: none; stroke-dasharray: none; }
 }
