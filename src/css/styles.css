@@ -3872,6 +3872,9 @@ body {
     color: #bfdbfe !important;
     background: rgba(30, 64, 175, .48) !important;
     border: 1px solid rgba(96, 165, 250, .38);
+    box-shadow: none;
+    text-shadow: none;
+    animation: none;
 }
 .result-badge.conic-result .badge-name {
     letter-spacing: .08em;
@@ -3909,4 +3912,165 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .conic-curve { animation: none; stroke-dasharray: none; }
+    .conic-move { display: none; }
+    .conic-static-dot { display: block; }
+}
+
+.conic-static-dot { display: none; }
+/* ============================================================
+   崔恒语 · English chalkboard
+   墨绿黑板 + 粉笔手写英文 + 衬线排版，与深色界面统一
+   ============================================================ */
+.english-badge,
+.english-mini-badge,
+.member-badge.english {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: #f1f5d9;
+    background: rgba(241, 245, 217, .08);
+    border: 1px dashed rgba(241, 245, 217, .45);
+    border-radius: 3px;
+    padding: 2px 6px;
+    line-height: 1;
+}
+.english-badge        { margin-left: 8px; }
+.english-mini-badge   { margin-left: 8px; font-size: 12px; }
+.member-badge.english { padding: 2px 5px; font-size: 9px; }
+
+.student-card.english-card {
+    position: relative;
+    overflow: hidden;
+    color: #f1f5d9;
+    border: 1px solid rgba(241, 245, 217, .30);
+    background:
+        radial-gradient(circle at 18% 22%, rgba(255, 255, 255, .045), transparent 42%),
+        radial-gradient(circle at 82% 78%, rgba(255, 255, 255, .03), transparent 46%),
+        #17292b;
+}
+.student-card.english-card:hover {
+    background:
+        radial-gradient(circle at 18% 22%, rgba(255, 255, 255, .06), transparent 42%),
+        radial-gradient(circle at 82% 78%, rgba(255, 255, 255, .04), transparent 46%),
+        #1d3335;
+    border-color: rgba(241, 245, 217, .5);
+}
+.student-card.english-card::before {
+    content: '“';
+    position: absolute;
+    left: 4px; top: -10px;
+    font: 54px/1 Georgia, serif;
+    color: rgba(241, 245, 217, .10);
+    pointer-events: none;
+}
+.student-card.english-card::after {
+    content: 'Cui Hengyu';
+    position: absolute;
+    right: 10px; bottom: 5px;
+    font: italic 11px/1.2 Georgia, "Times New Roman", serif;
+    letter-spacing: .04em;
+    color: rgba(241, 245, 217, .46);
+    pointer-events: none;
+}
+.student-card.english-card .student-name {
+    color: #f7f4e2;
+    font-family: Georgia, "Times New Roman", serif;
+    letter-spacing: .06em;
+    text-decoration: underline wavy rgba(241, 245, 217, .26);
+    text-underline-offset: 3px;
+}
+.student-card.english-card .student-avatar {
+    color: #17292b;
+    background: #e8e6cf;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    border-radius: 3px;
+}
+.student-card.english-card .student-rank {
+    color: #c9e3c8;
+    background: rgba(201, 227, 200, .10);
+}
+.student-card.english-card .selection-indicator { color: #d8e2cf; }
+
+.result-badge.english-result {
+    position: relative;
+    overflow: hidden;
+    min-width: min(240px, 100%);
+    max-width: 100%;
+    min-height: 120px;
+    padding: var(--tx-spacing-xl) var(--tx-spacing-2xl);
+    color: #f7f4e2 !important;
+    border: 2px solid rgba(241, 245, 217, .38) !important;
+    border-radius: var(--tx-radius-2xl);
+    background:
+        radial-gradient(circle at 22% 24%, rgba(255, 255, 255, .05), transparent 45%),
+        radial-gradient(circle at 78% 76%, rgba(255, 255, 255, .035), transparent 48%),
+        #17292b !important;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    text-shadow: none;
+    box-shadow: 0 12px 34px rgba(23, 41, 43, .40);
+}
+.result-badge.english-result::before {
+    content: '“';
+    position: absolute;
+    left: 12px; top: -20px;
+    font: 90px/1 Georgia, serif;
+    color: rgba(241, 245, 217, .09);
+    pointer-events: none;
+}
+.result-badge.english-result::after {
+    content: 'Cui Hengyu  ·  English';
+    position: absolute;
+    right: 14px; bottom: 8px;
+    font: italic 11px/1.2 Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    color: rgba(241, 245, 217, .50);
+    pointer-events: none;
+}
+.result-badge.english-result .badge-name {
+    letter-spacing: .08em;
+    text-decoration: underline wavy rgba(241, 245, 217, .28);
+    text-underline-offset: 5px;
+}
+.result-badge.english-result .badge-rank {
+    color: #e8e6cf !important;
+    background: rgba(232, 230, 207, .10) !important;
+    border: 1px dashed rgba(232, 230, 207, .45);
+    box-shadow: none;
+    text-shadow: none;
+    animation: none;
+}
+.result-badge.english-result:hover {
+    box-shadow: 0 16px 42px rgba(23, 41, 43, .50);
+}
+
+.group-member-card.english-result {
+    position: relative;
+    overflow: hidden;
+    color: #f1f5d9;
+    border: 2px solid rgba(241, 245, 217, .34) !important;
+    background:
+        radial-gradient(circle at 20% 25%, rgba(255, 255, 255, .045), transparent 45%),
+        #17292b !important;
+    font-family: Georgia, "Times New Roman", serif;
+    text-shadow: none;
+    box-shadow: 0 6px 18px rgba(23, 41, 43, .30);
+}
+.group-member-card.english-result::after {
+    content: 'Cui Hengyu';
+    position: absolute;
+    right: 7px; bottom: 3px;
+    font: italic 8px/1.2 Georgia, "Times New Roman", serif;
+    color: rgba(241, 245, 217, .44);
+    pointer-events: none;
+}
+.group-member-card.english-result .member-name { color: #f7f4e2; }
+.group-member-card.english-result .member-rank {
+    color: #c9e3c8;
+    background: rgba(201, 227, 200, .10);
 }

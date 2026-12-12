@@ -155,6 +155,7 @@ function buildStudentsWithRanks(studentNames, gradesMap) {
             probability: 0,
             isSpecial: name === '贾烨标',
             isConic: _conicNames.includes(name),
+            isEnglish: name === '崔恒语',
             isCloudShaped: name === '原鑫椿',
             isWangHenning: name === '王鹤凝',
             isYuanZijie: name === '原梓杰',
@@ -595,8 +596,60 @@ document.addEventListener('DOMContentLoaded', async () => {
         modalReturnFocus = null;
     }
 
+    let conicVariantIndex = 0;
+
     function conicDiagram(kind = 'card') {
         const uid = 'conic-' + kind + '-' + Math.random().toString(36).slice(2, 8);
+        const stroke = `url(#${uid}-stroke)`;
+        // 椭圆版保持 v3.1.1 原样；双曲线、抛物线为新增样式。
+        const variants = [
+            {
+                transform: 'rotate(-14 120 80)',
+                label: '',
+                formula: 'x²/a² + y²/b² = 1',
+                motion: 'M 198 80 A 78 42 0 1 1 42 80 A 78 42 0 1 1 198 80',
+                start: [198, 80],
+                curves: `<ellipse class="conic-curve" cx="120" cy="80" rx="78" ry="42"
+                                  fill="rgba(56,189,248,.045)" stroke="${stroke}" stroke-width="1.6"/>`,
+                extras: `<line x1="42" y1="80" x2="198" y2="80" stroke="rgba(103,232,249,.28)" stroke-width=".8" stroke-dasharray="3 4"/>
+                         <line x1="120" y1="38" x2="120" y2="122" stroke="rgba(103,232,249,.22)" stroke-width=".8" stroke-dasharray="3 4"/>
+                         <circle cx="80" cy="80" r="2.6" fill="#67e8f9"/>
+                         <circle cx="160" cy="80" r="2.6" fill="#67e8f9"/>
+                         <text x="66" y="74" fill="rgba(165,243,252,.62)" font-size="9" font-family="Georgia,serif">F₁</text>
+                         <text x="164" y="74" fill="rgba(165,243,252,.62)" font-size="9" font-family="Georgia,serif">F₂</text>`
+            },
+            {
+                transform: '',
+                label: 'HYPERBOLA   ·   e > 1',
+                formula: 'x²/a² − y²/b² = 1',
+                motion: 'M 203 28 C 178 48, 162 62, 162 80 C 162 98, 178 112, 203 132',
+                start: [203, 28],
+                curves: `<path class="conic-curve" d="M 203 28 C 178 48, 162 62, 162 80 C 162 98, 178 112, 203 132"
+                                  fill="none" stroke="${stroke}" stroke-width="1.6"/>
+                         <path class="conic-curve" d="M 37 28 C 62 48, 78 62, 78 80 C 78 98, 62 112, 37 132"
+                                  fill="none" stroke="${stroke}" stroke-width="1.6"/>`,
+                extras: `<line x1="20" y1="9" x2="220" y2="151" stroke="rgba(103,232,249,.18)" stroke-width=".8" stroke-dasharray="4 5"/>
+                         <line x1="20" y1="151" x2="220" y2="9" stroke="rgba(103,232,249,.18)" stroke-width=".8" stroke-dasharray="4 5"/>
+                         <circle cx="68" cy="80" r="2.6" fill="#67e8f9"/>
+                         <circle cx="172" cy="80" r="2.6" fill="#67e8f9"/>
+                         <text x="54" y="74" fill="rgba(165,243,252,.62)" font-size="9" font-family="Georgia,serif">F₁</text>
+                         <text x="176" y="74" fill="rgba(165,243,252,.62)" font-size="9" font-family="Georgia,serif">F₂</text>`
+            },
+            {
+                transform: '',
+                label: 'PARABOLA   ·   e = 1',
+                formula: 'y² = 2px',
+                motion: 'M 205 18 Q 55 80 205 142',
+                start: [205, 18],
+                curves: `<path class="conic-curve" d="M 205 18 Q 55 80 205 142"
+                                  fill="none" stroke="${stroke}" stroke-width="1.6"/>`,
+                extras: `<line x1="117" y1="12" x2="117" y2="148" stroke="rgba(103,232,249,.20)" stroke-width=".8" stroke-dasharray="4 5"/>
+                         <line x1="117" y1="80" x2="205" y2="80" stroke="rgba(103,232,249,.16)" stroke-width=".8" stroke-dasharray="3 4"/>
+                         <circle cx="143" cy="80" r="2.6" fill="#67e8f9"/>
+                         <text x="147" y="74" fill="rgba(165,243,252,.62)" font-size="9" font-family="Georgia,serif">F</text>`
+            }
+        ];
+        const v = variants[conicVariantIndex++ % variants.length];
         return `
             <svg class="conic-diagram" viewBox="0 0 240 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                 <defs>
@@ -614,22 +667,25 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <line x1="0" y1="80" x2="240" y2="80"/>
                     <line x1="120" y1="0" x2="120" y2="160"/>
                 </g>
-                <g transform="rotate(-14 120 80)">
-                    <ellipse class="conic-curve" cx="120" cy="80" rx="78" ry="42"
-                             fill="rgba(56,189,248,.045)" stroke="url(#${uid}-stroke)" stroke-width="1.6"/>
-                    <line x1="42" y1="80" x2="198" y2="80" stroke="rgba(103,232,249,.28)" stroke-width=".8" stroke-dasharray="3 4"/>
-                    <line x1="120" y1="38" x2="120" y2="122" stroke="rgba(103,232,249,.22)" stroke-width=".8" stroke-dasharray="3 4"/>
-                    <circle cx="80" cy="80" r="2.6" fill="#67e8f9"/>
-                    <circle cx="160" cy="80" r="2.6" fill="#67e8f9"/>
-                    <text x="66" y="74" fill="rgba(165,243,252,.62)" font-size="9" font-family="Georgia,serif">F₁</text>
-                    <text x="164" y="74" fill="rgba(165,243,252,.62)" font-size="9" font-family="Georgia,serif">F₂</text>
+                <g${v.transform ? ` transform="${v.transform}"` : ''}>
+                    ${v.curves}
+                    ${v.extras}
+                    <g class="conic-move">
+                        <circle r="7.5" fill="rgba(103,232,249,.16)"/>
+                        <circle r="3.2" fill="#a5f3fc"/>
+                        <animateMotion path="${v.motion}" dur="8s" repeatCount="indefinite"
+                                       calcMode="linear" keyPoints="0;1;0" keyTimes="0;0.5;1"/>
+                    </g>
+                    <circle class="conic-static-dot" cx="${v.start[0]}" cy="${v.start[1]}" r="3.2" fill="#a5f3fc"/>
                 </g>
                 <text x="226" y="86" fill="rgba(148,163,184,.45)" font-size="9" font-family="Georgia,serif">x</text>
                 <text x="126" y="14" fill="rgba(148,163,184,.45)" font-size="9" font-family="Georgia,serif">y</text>
+                ${v.label ? `<text x="10" y="152" fill="rgba(148,197,253,.48)" font-size="9" font-family="Georgia,serif" letter-spacing="1">${v.label}</text>` : ''}
             </svg>
-            <span class="conic-equation">x²/a² + y²/b² = 1</span>
+            <span class="conic-equation">${v.formula}</span>
         `;
     }
+
 
     function renderStudentCards() {
         // 勾选后会整块重建列表，这里记录当前聚焦的学生，重建后把焦点放回去
@@ -659,6 +715,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (student.isUnranked) cardClasses += ' unranked-card';
             if (student.isSpecial) cardClasses += ' special-green-card';
             if (student.isConic) cardClasses += ' conic-card';
+            if (student.isEnglish) cardClasses += ' english-card';
             if (student.isCloudShaped) cardClasses += ' cloud-shaped-card';
             if (student.isWangHenning) cardClasses += ' wang-henning-card';
             if (student.isYuanZijie) cardClasses += ' yuan-zijie-card';
@@ -678,6 +735,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             let nameBadge = '';
             if (student.isConic) {
                 nameBadge = '<span class="conic-badge">∑</span>';
+            } else if (student.isEnglish) {
+                nameBadge = '<span class="english-badge">ABC</span>';
             } else if (student.isSpecial) {
                 nameBadge = '<span class="special-badge"><i class="fas fa-star"></i></span>';
             } else if (student.isCloudShaped) {
@@ -791,12 +850,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (student.isUnranked) classes.push('mystery');
             if (student.isSpecial) classes.push('special-green');
             if (student.isConic) classes.push('conic-result');
+            if (student.isEnglish) classes.push('english-result');
             if (student.isCloudShaped) classes.push('cloud-shaped');
             if (student.isWangHenning) classes.push('wang-henning');
             if (student.isYuanZijie) classes.push('yuan-zijie');
             if (student.isColorfulWhite) classes.push('colorful-white');
             
-            if (!student.isUnranked && student.rank > 10 && !student.isSpecial && !student.isConic && 
+            if (!student.isUnranked && student.rank > 10 && !student.isSpecial && !student.isConic && !student.isEnglish && 
                 !student.isCloudShaped && !student.isWangHenning && !student.isYuanZijie && !student.isColorfulWhite) {
                 classes.push('blue');
             }
@@ -842,6 +902,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (student.isConic) {
                 innerHtml += '<span class="conic-mini-badge">∑</span>';
             }
+            if (student.isEnglish) {
+                innerHtml += '<span class="english-mini-badge">ABC</span>';
+            }
             
             innerHtml += `<span class="badge-rank highlight-rank">${student.isUnranked ? '第?名' : '第' + student.rank + '名'}</span>`;
             
@@ -876,12 +939,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (member.isUnranked) cardClasses.push('mystery');
                 if (member.isSpecial) cardClasses.push('special-green');
                 if (member.isConic) cardClasses.push('conic-result');
+                if (member.isEnglish) cardClasses.push('english-result');
                 if (member.isCloudShaped) cardClasses.push('cloud-shaped');
                 if (member.isWangHenning) cardClasses.push('wang-henning');
                 if (member.isYuanZijie) cardClasses.push('yuan-zijie');
                 if (member.isColorfulWhite) cardClasses.push('colorful-white');
 
-                if (!member.isUnranked && member.rank > 10 && !member.isSpecial && !member.isConic &&
+                if (!member.isUnranked && member.rank > 10 && !member.isSpecial && !member.isConic && !member.isEnglish &&
                     !member.isCloudShaped && !member.isWangHenning && !member.isYuanZijie && !member.isColorfulWhite) {
                     cardClasses.push('blue');
                 }
@@ -900,6 +964,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 let badge = '';
                 if (member.isConic) {
                     badge = '<span class="member-badge conic">∑</span>';
+                } else if (member.isEnglish) {
+                    badge = '<span class="member-badge english">ABC</span>';
                 } else if (member.isSpecial) {
                     badge = '<span class="member-badge special"><i class="fas fa-star"></i></span>';
                 } else if (member.isCloudShaped) {
@@ -1043,6 +1109,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     rank: g.members[0]?.rank || 1,
                     isSpecial: false,
                     isConic: false,
+                    isEnglish: false,
                     isCloudShaped: false,
                     isWangHenning: false,
                     isYuanZijie: false,
